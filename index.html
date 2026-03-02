@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MP2I — 2. Récursivité et induction</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #faf8f4;
+  --bg2: #f2ede4;
+  --surface: #ffffff;
+  --border: #ddd8ce;
+  --border2: #c8c0b2;
+  --accent: #c0392b;
+  --accent2: #2c6e49;
+  --accent3: #1a4f7a;
+  --accent4: #7a4f1a;
+  --text: #1c1a16;
+  --muted: #6b6355;
+  --code-bg: #1c1a16;
+  --code-text: #e8e4dc;
+  --pass: #2c6e49;
+  --fail: #c0392b;
+  --warn: #8a5c00;
+  --font-display: 'DM Serif Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(250,248,244,0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 2rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.nav-brand {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+.nav-trail {
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: flex; align-items: center; gap: 0.4rem;
+  flex: 1;
+}
+.nav-trail span { color: var(--accent); font-weight: 600; }
+.nav-links { display: flex; gap: 0.4rem; }
+.nav-link {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.25rem 0.65rem;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.nav-link:hover { color: var(--accent); border-color: var(--border2); }
+.nav-link.active { color: var(--accent); border-color: var(--accent); background: rgba(192,57,43,0.06); }
+
+/* ─── HERO ─── */
+.hero {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 5rem 2rem 3.5rem;
+  position: relative;
+}
+.hero::after {
+  content: '2';
+  position: absolute;
+  right: 1rem; top: 2rem;
+  font-family: var(--font-display);
+  font-size: 14rem;
+  font-weight: 400;
+  color: rgba(192,57,43,0.06);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.hero-meta { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.badge {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.65rem;
+  border-radius: 2px;
+}
+.badge-s1 { background: rgba(192,57,43,0.1); color: var(--accent); border: 1px solid rgba(192,57,43,0.25); }
+.badge-s2 { background: rgba(44,110,73,0.1); color: var(--accent2); border: 1px solid rgba(44,110,73,0.25); }
+.badge-lang { background: rgba(26,79,122,0.08); color: var(--accent3); border: 1px solid rgba(26,79,122,0.2); }
+.badge-theme { background: rgba(122,79,26,0.08); color: var(--accent4); border: 1px solid rgba(122,79,26,0.2); }
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-desc {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 600px;
+  line-height: 1.8;
+  margin-bottom: 2rem;
+  font-weight: 300;
+}
+.hero-stats { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+.stat-val {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--accent);
+  display: block;
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─── PROGRESS ─── */
+.progress-wrap {
+  max-width: 940px;
+  margin: 0 auto 3rem;
+  padding: 1rem 2rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.progress-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.progress-track {
+  flex: 1; min-width: 100px;
+  height: 4px;
+  background: var(--bg2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+.progress-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* ─── SECTIONS ─── */
+.section {
+  max-width: 940px;
+  margin: 0 auto 5rem;
+  padding: 0 2rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.section.visible { opacity: 1; transform: translateY(0); }
+
+.section-header {
+  display: flex; align-items: baseline; gap: 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--text);
+}
+.section-num {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  color: var(--bg2);
+  line-height: 1;
+  -webkit-text-stroke: 1.5px var(--border2);
+}
+.section-title {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.seen-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.75rem;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.seen-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.seen-btn.done { border-color: var(--accent2); color: var(--accent2); background: rgba(44,110,73,0.07); }
+
+/* ─── TABLE ─── */
+.prog-table {
+  width: 100%; border-collapse: collapse; font-size: 0.88rem;
+}
+.prog-table th {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); padding: 0.65rem 1rem;
+  background: var(--bg2); border-bottom: 2px solid var(--border2); text-align: left;
+}
+.prog-table td {
+  padding: 0.85rem 1rem; border-bottom: 1px solid var(--border);
+  vertical-align: top; line-height: 1.65;
+}
+.prog-table tr:last-child td { border-bottom: none; }
+.prog-table tr:hover td { background: var(--bg2); }
+.prog-table td:first-child { font-weight: 500; color: var(--accent3); font-size: 0.85rem; width: 38%; }
+code {
+  font-family: var(--font-mono); font-size: 0.82em;
+  background: var(--bg2); padding: 0.1em 0.4em; border-radius: 2px; color: var(--accent);
+}
+.hors-prog {
+  display: inline-block;
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  background: rgba(192,57,43,0.08); color: var(--accent); border: 1px solid rgba(192,57,43,0.2);
+  padding: 0.1rem 0.45rem; border-radius: 2px; margin-left: 0.4rem;
+}
+
+/* ─── CARDS ─── */
+.grid { display: grid; gap: 1.25rem; }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+.card-label {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 0.6rem;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.card-label .dot { width: 6px; height: 6px; border-radius: 50%; }
+.card h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem; margin-bottom: 0.75rem; color: var(--text); font-weight: 400;
+}
+.card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.6rem; font-weight: 300; }
+.card p:last-child { margin-bottom: 0; }
+.card strong { color: var(--text); font-weight: 600; }
+
+.callout {
+  border-left: 3px solid var(--accent);
+  background: rgba(192,57,43,0.04);
+  padding: 0.75rem 1rem;
+  border-radius: 0 3px 3px 0;
+  margin: 0.75rem 0;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.callout.green { border-color: var(--accent2); background: rgba(44,110,73,0.05); }
+.callout.blue  { border-color: var(--accent3); background: rgba(26,79,122,0.05); }
+.callout.amber { border-color: var(--warn);    background: rgba(138,92,0,0.05); }
+.callout em { font-style: normal; font-weight: 600; color: var(--accent); }
+.callout.green em { color: var(--accent2); }
+.callout.blue em  { color: var(--accent3); }
+
+/* ─── RECURRENCE TABLE ─── */
+.rec-table {
+  width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 0.75rem 0;
+}
+.rec-table th {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); padding: 0.5rem 0.75rem;
+  background: var(--bg2); border: 1px solid var(--border); text-align: left;
+}
+.rec-table td {
+  padding: 0.5rem 0.75rem; border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 0.8rem; color: var(--text);
+}
+.rec-table td.desc { font-family: var(--font-body); font-size: 0.82rem; color: var(--muted); }
+.rec-table td.complex { color: var(--accent3); font-weight: 500; }
+
+/* ─── TREE VISUALISER ─── */
+.tree-viz {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.25rem;
+  overflow-x: auto;
+}
+.tree-controls {
+  display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;
+}
+.tree-input {
+  font-family: var(--font-mono); font-size: 0.85rem;
+  background: var(--surface); border: 1px solid var(--border2);
+  padding: 0.35rem 0.7rem; border-radius: 3px; width: 90px; color: var(--text);
+  text-align: center;
+}
+.tree-input:focus { outline: none; border-color: var(--accent); }
+.btn-run {
+  font-family: var(--font-body); font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 0.35rem 0.9rem; border-radius: 3px;
+  border: none; background: var(--accent); color: white; cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-run:hover { opacity: 0.85; }
+.tree-fn-sel {
+  font-family: var(--font-body); font-size: 0.78rem; font-weight: 600;
+  background: var(--surface); border: 1px solid var(--border2);
+  padding: 0.35rem 0.65rem; border-radius: 3px; color: var(--text); cursor: pointer;
+}
+#tree-canvas { display: block; margin: 0 auto; }
+.tree-info {
+  display: flex; gap: 1.5rem; margin-top: 0.75rem; flex-wrap: wrap;
+  font-size: 0.78rem; color: var(--muted);
+}
+.tree-info strong { color: var(--text); }
+
+/* ─── ORDER VISUALS ─── */
+.order-diagram {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 1rem;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 4px;
+}
+.order-node {
+  display: flex; align-items: center; justify-content: center;
+  width: 48px; height: 28px;
+  font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500;
+  border: 1.5px solid var(--border2); border-radius: 3px;
+  background: var(--surface); color: var(--text);
+}
+.order-row { display: flex; gap: 0.75rem; align-items: center; }
+.order-arrow { font-size: 0.75rem; color: var(--muted); margin: 0 0.15rem; }
+
+/* ─── INDUCTION PROOF ─── */
+.proof-steps { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.75rem 0; }
+.proof-step {
+  display: flex; gap: 0.75rem; align-items: flex-start;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 3px;
+  padding: 0.65rem 0.85rem;
+}
+.proof-step-num {
+  font-family: var(--font-display); font-size: 1rem; color: var(--accent);
+  min-width: 20px; line-height: 1.4;
+}
+.proof-step-content { font-size: 0.87rem; color: var(--text); line-height: 1.6; }
+.proof-step-content strong { color: var(--accent); }
+.proof-step-content em { color: var(--accent3); font-style: italic; }
+
+/* ─── CODE ─── */
+.code-block {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+}
+.code-header {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.55rem 1rem; background: var(--bg2); border-bottom: 1px solid var(--border);
+}
+.code-lang {
+  font-family: var(--font-mono); font-size: 0.68rem; font-weight: 500;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+}
+.code-tabs-wrap { display: flex; gap: 0.25rem; margin-bottom: 0.25rem; }
+.code-tab {
+  font-family: var(--font-body); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 0.3rem 0.8rem; background: transparent;
+  border: 1px solid transparent; border-radius: 2px;
+  color: var(--muted); cursor: pointer; transition: all 0.15s;
+}
+.code-tab.active { color: var(--accent); border-color: var(--accent); background: rgba(192,57,43,0.06); }
+.code-tab:hover:not(.active) { color: var(--text); }
+.code-actions { margin-left: auto; display: flex; gap: 0.35rem; }
+.btn-sm {
+  font-family: var(--font-body); font-size: 0.65rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.25rem 0.6rem; border-radius: 2px;
+  border: 1px solid var(--border2); background: transparent; color: var(--muted); cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-sm:hover { color: var(--accent); border-color: var(--accent); }
+.btn-sm.run { color: var(--accent2); border-color: rgba(44,110,73,0.4); }
+.btn-sm.run:hover { background: rgba(44,110,73,0.07); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+textarea.code {
+  width: 100%; background: var(--code-bg); color: var(--code-text);
+  font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.65;
+  padding: 1rem 1.25rem; border: none; outline: none;
+  resize: vertical; min-height: 180px; tab-size: 2;
+}
+.output-label {
+  font-family: var(--font-body); font-size: 0.63rem; font-weight: 600;
+  color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0.35rem 1.25rem; background: var(--bg2); border-top: 1px solid var(--border);
+}
+.output-box {
+  background: var(--code-bg); padding: 0.65rem 1.25rem;
+  font-family: var(--font-mono); font-size: 0.78rem; color: #7dd3a8;
+  line-height: 1.6; min-height: 2rem; white-space: pre; overflow-x: auto;
+}
+
+/* ─── QCM ─── */
+.qcm-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;
+  font-size: 0.73rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--muted);
+}
+#qcm-timer { color: var(--accent); }
+.qcm-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 1.5rem;
+}
+.qcm-q { font-size: 0.97rem; color: var(--text); margin-bottom: 1.25rem; line-height: 1.65; }
+.qcm-opts { display: flex; flex-direction: column; gap: 0.45rem; }
+.qcm-opt {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 3px; padding: 0.6rem 1rem;
+  cursor: pointer; font-family: var(--font-body); font-size: 0.88rem;
+  color: var(--text); text-align: left; transition: all 0.15s; line-height: 1.5;
+}
+.qcm-opt:hover:not([disabled]) { border-color: var(--accent3); color: var(--accent3); }
+.qcm-opt.correct { border-color: var(--pass); background: rgba(44,110,73,0.08); color: var(--pass); }
+.qcm-opt.wrong   { border-color: var(--fail); background: rgba(192,57,43,0.07); color: var(--fail); }
+.qcm-opt[disabled] { cursor: default; }
+.qcm-feedback {
+  margin-top: 0.85rem; padding: 0.65rem 0.9rem; border-radius: 3px;
+  font-size: 0.87rem; line-height: 1.5; display: none;
+}
+.qcm-feedback.show { display: block; }
+.qcm-feedback.ok { background: rgba(44,110,73,0.08); border: 1px solid rgba(44,110,73,0.25); color: var(--pass); }
+.qcm-feedback.ko { background: rgba(192,57,43,0.07); border: 1px solid rgba(192,57,43,0.2); color: var(--fail); }
+.qcm-controls {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 1.25rem; flex-wrap: wrap; gap: 0.75rem;
+}
+.qcm-score-lbl { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.btn-primary {
+  font-family: var(--font-body); font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 0.45rem 1.1rem; border-radius: 2px;
+  border: none; background: var(--accent); color: white; cursor: pointer; transition: opacity 0.2s;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-outline {
+  font-family: var(--font-body); font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 0.45rem 1.1rem; border-radius: 2px;
+  border: 1px solid var(--border2); background: transparent; color: var(--muted); cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+#qcm-final { display: none; margin-top: 1rem; text-align: center; }
+#qcm-final-score {
+  font-family: var(--font-display); font-size: 1.6rem; color: var(--accent);
+}
+
+/* ─── CONTACT ─── */
+.contact-intro { font-size: 0.88rem; color: var(--muted); margin-bottom: 1.25rem; font-weight: 300; }
+.contact-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;
+}
+.contact-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  padding: 1.25rem; text-decoration: none; transition: all 0.2s;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem;
+}
+.contact-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+.contact-icon { font-size: 1.4rem; }
+.contact-name {
+  font-family: var(--font-body); font-size: 0.78rem; font-weight: 600;
+  color: var(--text); text-transform: uppercase; letter-spacing: 0.07em;
+}
+.contact-desc { font-size: 0.8rem; color: var(--muted); font-weight: 300; }
+.contact-link { font-size: 0.72rem; font-weight: 600; color: var(--accent); letter-spacing: 0.05em; }
+.qr-wrap {
+  width: 90px; height: 90px; background: #fff;
+  border-radius: 3px; padding: 5px; margin: 0.4rem 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.qr-wrap canvas, .qr-wrap img { display: block; }
+
+/* ─── FOOTER ─── */
+footer {
+  border-top: 2px solid var(--text);
+  padding: 1.5rem 2rem; text-align: center;
+  font-size: 0.72rem; color: var(--muted); letter-spacing: 0.05em;
+}
+
+/* ─── DIVIDER ─── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">MP2I / MPI — Informatique</a>
+  <div class="nav-trail">
+    <span>›</span> 2. Récursivité et induction
+  </div>
+  <div class="nav-links">
+    <a class="nav-link" href="https://lgsp.github.io/ap-claude/" target="_blank">1.1</a>
+    <a class="nav-link" href="https://lgsp.github.io/ap-claude/" target="_blank">1.2</a>
+    <a class="nav-link" href="#" target="_blank">1.3</a>
+    <a class="nav-link active" href="#">2</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-meta">
+    <span class="badge badge-s1">S1</span>
+    <span class="badge badge-s2">S2</span>
+    <span class="badge badge-lang">C &amp; OCaml</span>
+    <span class="badge badge-theme">Récursivité · Induction</span>
+  </div>
+  <h1>Récursivité<br>et <em>induction</em></h1>
+  <p class="hero-desc">
+    L'auto-référence au cœur de la programmation fonctionnelle.
+    Récurrences, arbres d'appels, ordres bien fondés et preuves par induction structurelle.
+  </p>
+  <div class="hero-stats">
+    <div><span class="stat-val">S1–S2</span><span class="stat-label">Semestres</span></div>
+    <div><span class="stat-val">5</span><span class="stat-label">Sections</span></div>
+    <div><span class="stat-val">10</span><span class="stat-label">QCM</span></div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <span class="progress-label">Progression — Section 2</span>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  <span class="progress-count" id="progress-count">0 / 5 vus</span>
+</div>
+
+<!-- ══════════════════════════════════════
+     01 — NOTIONS DU PROGRAMME
+════════════════════════════════════════ -->
+<section class="section" id="s01">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">Notions du programme officiel</span>
+    <button class="seen-btn" onclick="markSeen(1)">✓ Vu</button>
+  </div>
+  <div class="card">
+    <p style="font-size:0.86rem;color:var(--muted);margin-bottom:1rem;">
+      Tableau exact du programme officiel (<a href="https://prepas.org/ups.php?document=73" target="_blank" rel="noopener noreferrer">BO 2021</a>) — section 2 «&nbsp;Récursivité et induction&nbsp;».
+    </p>
+    <table class="prog-table">
+      <thead><tr><th>Notion</th><th>Commentaires</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Récursivité d'une fonction. Récursivité croisée. Organisation des activations sous forme d'arbre en cas d'appels multiples <span class="badge badge-s1" style="font-size:0.62rem;padding:0.1rem 0.45rem;">S1</span></td>
+          <td>On se limite à une présentation pratique de la récursivité comme technique de programmation. Les récurrences usuelles T(1) = 1, T(n) = T(n−1) + O(1), T(n) = T(n/2) + O(1), T(n) = T(n/2) + O(n), T(n) = 2·T(n/2) + O(n), T(n) = n·T(n−1) sont introduites au fur et à mesure de l'étude de la complexité. On utilise des encadrements élémentaires ad hoc afin de les justifier ; on évite d'appliquer un théorème-maître général.</td>
+        </tr>
+        <tr>
+          <td>Ensemble ordonné, prédécesseur et successeur, prédécesseur et successeur immédiat, élément minimal. Ordre produit, ordre lexicographique. Ordre bien fondé <span class="badge badge-s2" style="font-size:0.62rem;padding:0.1rem 0.45rem;">S2</span></td>
+          <td>On fait le lien avec la notion d'accessibilité dans un graphe orienté acyclique. L'objectif n'est pas d'étudier la théorie abstraite des ensembles ordonnés mais de poser les définitions et la terminologie.</td>
+        </tr>
+        <tr>
+          <td>Ensemble inductif défini comme le plus petit ensemble engendré par un système d'assertions et de règles d'inférence. Ordre induit. Preuve par induction structurelle <span class="badge badge-s2" style="font-size:0.62rem;padding:0.1rem 0.45rem;">S2</span></td>
+          <td>On insiste sur les aspects pratiques : construction de structure de données et filtrage par motif. On présente la preuve par induction comme une généralisation de la preuve par récurrence.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout amber" style="margin-top:1rem;">
+      ⚠️ <strong>Hors programme :</strong> tout théorème-maître général pour les récurrences, la dérécursification générale, la théorie abstraite des ensembles ordonnés, l'unification.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     02 — COURS
+════════════════════════════════════════ -->
+<section class="section" id="s02">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">Rappels de cours</span>
+    <button class="seen-btn" onclick="markSeen(2)">✓ Vu</button>
+  </div>
+
+  <div class="grid grid-2">
+
+    <!-- 2.1 Récursivité -->
+    <div class="card">
+      <div class="card-label"><span class="dot" style="background:var(--accent)"></span> 2.1 — Récursivité</div>
+      <h3>Principe et pile d'exécution</h3>
+      <p>Une fonction est <strong>récursive</strong> si elle s'appelle elle-même (directement ou indirectement). Chaque appel crée un <strong>bloc d'activation</strong> sur la pile d'exécution contenant les paramètres, variables locales et l'adresse de retour.</p>
+      <div class="callout blue">
+        <em>Deux conditions nécessaires :</em><br>
+        1. Un ou plusieurs <strong>cas de base</strong> (sans appel récursif)<br>
+        2. Des appels récursifs sur des <strong>entrées strictement plus petites</strong> (variant)
+      </div>
+      <p><strong>Récursivité croisée :</strong> f appelle g et g appelle f. Les deux fonctions doivent être déclarées mutuellement (<code>let rec f ... and g ...</code> en OCaml, prototypes en C).</p>
+      <p><strong>Coût mémoire :</strong> la profondeur de la pile est bornée par la hauteur de l'arbre des appels. Un arbre déséquilibré (récurrence T(n)=T(n−1)+O(1)) atteint une hauteur O(n) — risque de débordement de pile pour de grandes entrées.</p>
+    </div>
+
+    <!-- 2.2 Arbre des appels -->
+    <div class="card">
+      <div class="card-label"><span class="dot" style="background:var(--accent2)"></span> 2.2 — Arbre des appels</div>
+      <h3>Visualisation et récurrences</h3>
+      <p>Lorsqu'une fonction effectue plusieurs appels récursifs, les activations s'organisent en <strong>arbre</strong>. La complexité se lit directement sur cet arbre.</p>
+      <table class="rec-table">
+        <thead><tr><th>Récurrence</th><th>Forme</th><th>Complexité</th><th>Exemple</th></tr></thead>
+        <tbody>
+          <tr><td>T(n)=T(n−1)+O(1)</td><td>Linéaire</td><td class="complex">O(n)</td><td class="desc">Factorielle</td></tr>
+          <tr><td>T(n)=T(n/2)+O(1)</td><td>Logarithmique</td><td class="complex">O(log n)</td><td class="desc">Dichotomie</td></tr>
+          <tr><td>T(n)=T(n/2)+O(n)</td><td>Quasi-linéaire</td><td class="complex">O(n)</td><td class="desc">Sélection rapide</td></tr>
+          <tr><td>T(n)=2T(n/2)+O(n)</td><td>Diviser/régner</td><td class="complex">O(n log n)</td><td class="desc">Tri fusion</td></tr>
+          <tr><td>T(n)=n·T(n−1)</td><td>Exponentielle</td><td class="complex">O(n!)</td><td class="desc">Permutations</td></tr>
+          <tr><td>T(n)=T(n−1)+T(n−2)</td><td>Exponentielle</td><td class="complex">O(φⁿ)</td><td class="desc">Fib naïf</td></tr>
+        </tbody>
+      </table>
+      <div class="callout amber" style="margin-top:0.75rem;">
+        ⚠️ Les exemples <em>factorielle</em> et <em>Fibonacci naïf</em> sont informatiquement peu pertinents : les éviter comme seuls exemples.
+      </div>
+    </div>
+
+    <!-- 2.3 Ordres -->
+    <div class="card">
+      <div class="card-label"><span class="dot" style="background:var(--accent3)"></span> 2.3 — Ordres et ensembles ordonnés</div>
+      <h3>Vocabulaire fondamental</h3>
+      <p>Un <strong>ordre partiel</strong> sur E est une relation réflexive, antisymétrique et transitive. Un <strong>ordre total</strong> compare toute paire d'éléments.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin:0.75rem 0;">
+        <div class="order-diagram">
+          <div class="card-label" style="font-size:0.65rem;margin-bottom:0.5rem;">Ordre ℕ (total)</div>
+          <div class="order-row">
+            <div class="order-node">0</div>
+            <div class="order-arrow">≤</div>
+            <div class="order-node">1</div>
+            <div class="order-arrow">≤</div>
+            <div class="order-node">2</div>
+            <div class="order-arrow">≤ …</div>
+          </div>
+        </div>
+        <div class="order-diagram">
+          <div class="card-label" style="font-size:0.65rem;margin-bottom:0.5rem;">Ordre ℕ² produit (partiel)</div>
+          <div class="order-row" style="gap:0.35rem;font-size:0.75rem;font-family:var(--font-mono);">
+            <span style="color:var(--accent3)">(0,2)</span>
+            <span style="color:var(--muted)">et</span>
+            <span style="color:var(--accent3)">(1,1)</span>
+            <span style="color:var(--muted)">incomparables</span>
+          </div>
+          <div class="order-row" style="margin-top:0.35rem;font-size:0.8rem;font-family:var(--font-mono);">
+            <span style="color:var(--accent2)">(0,1)</span>
+            <div class="order-arrow">≤</div>
+            <span style="color:var(--accent2)">(2,3)</span>
+          </div>
+        </div>
+      </div>
+      <p><strong>Prédécesseur immédiat</strong> de x : y tel que y &lt; x et aucun z avec y &lt; z &lt; x.</p>
+      <p><strong>Élément minimal</strong> : aucun élément strictement inférieur (≠ minimum qui est inférieur à tous).</p>
+      <div class="callout green">
+        <em>Ordre bien fondé :</em> tout sous-ensemble non vide a un élément minimal. Équivalent à l'absence de suite infinie strictement décroissante. <strong>Garantit la terminaison</strong> des fonctions récursives dont le variant décroît selon cet ordre.
+      </div>
+      <p style="margin-top:0.5rem;"><strong>Lien avec les graphes :</strong> dans un DAG (graphe orienté acyclique), la relation d'accessibilité est un ordre strict bien fondé.</p>
+    </div>
+
+    <!-- 2.4 Ensembles inductifs -->
+    <div class="card">
+      <div class="card-label"><span class="dot" style="background:var(--accent4)"></span> 2.4 — Ensembles inductifs</div>
+      <h3>Définition et ordre induit</h3>
+      <p>Un <strong>ensemble inductif</strong> est le <em>plus petit ensemble</em> contenant des éléments de base (<em>assertions</em>) et clos par des <em>règles d'inférence</em>.</p>
+      <div class="callout blue">
+        <em>Exemple — listes sur α :</em><br>
+        <code>[] : list α</code> (base)<br>
+        <code>x :: l : list α</code> si <code>x : α</code> et <code>l : list α</code> (règle)<br>
+        → Tout élément est construit en un nombre fini de règles.
+      </div>
+      <div class="callout blue" style="margin-top:0.5rem;">
+        <em>Exemple — arbres binaires :</em><br>
+        <code>Vide : arbre</code> (base)<br>
+        <code>Noeud(g, x, d) : arbre</code> si <code>g, d : arbre</code> et <code>x : α</code>
+      </div>
+      <p><strong>Ordre induit :</strong> on dit que t₁ &lt; t₂ si t₁ est un sous-terme de t₂ (construit par moins d'applications de règles). C'est un ordre bien fondé.</p>
+    </div>
+
+    <!-- 2.5 Induction structurelle -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-label"><span class="dot" style="background:var(--accent)"></span> 2.5 — Preuve par induction structurelle</div>
+      <h3>Schéma général</h3>
+      <p>La preuve par <strong>induction structurelle</strong> est une généralisation de la récurrence sur ℕ aux ensembles inductifs. Pour prouver une propriété P sur tout élément d'un ensemble inductif :</p>
+      <div class="proof-steps">
+        <div class="proof-step">
+          <span class="proof-step-num">①</span>
+          <div class="proof-step-content"><strong>Cas de base :</strong> montrer P pour chaque élément de base (assertion). Ex : P([]) pour les listes.</div>
+        </div>
+        <div class="proof-step">
+          <span class="proof-step-num">②</span>
+          <div class="proof-step-content"><strong>Hypothèse d'induction :</strong> supposer P vraie pour tous les sous-termes immédiats (les arguments de la règle). Ex : supposer P(l) vraie.</div>
+        </div>
+        <div class="proof-step">
+          <span class="proof-step-num">③</span>
+          <div class="proof-step-content"><strong>Cas inductif :</strong> prouver P pour l'élément construit par la règle en utilisant l'hypothèse. Ex : prouver P(x :: l) en supposant P(l).</div>
+        </div>
+      </div>
+      <div class="callout green" style="margin-top:0.75rem;">
+        <em>Lien récurrence ↔ induction :</em> la récurrence sur ℕ est un cas particulier d'induction structurelle (ensemble inductif : <code>0</code> et <code>succ(n)</code>).
+      </div>
+      <p style="margin-top:0.75rem;"><strong>En pratique OCaml :</strong> le filtrage par motif (<code>match</code>) suit exactement la structure inductive — les cas du <code>match</code> correspondent aux cas de la preuve.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     03 — VISUALISEUR + CODE
+════════════════════════════════════════ -->
+<section class="section" id="s03">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">Visualiseur d'arbre des appels &amp; code</span>
+    <button class="seen-btn" onclick="markSeen(3)">✓ Vu</button>
+  </div>
+
+  <!-- Visualiseur interactif -->
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="card-label"><span class="dot" style="background:var(--accent2)"></span> Arbre des appels — visualiseur interactif</div>
+    <h3>Observez la croissance de l'arbre</h3>
+    <div class="tree-viz">
+      <div class="tree-controls">
+        <select class="tree-fn-sel" id="fn-sel" onchange="drawTree()">
+          <option value="fib">fib(n) — T(n)=T(n-1)+T(n-2)</option>
+          <option value="fact">fact(n) — T(n)=T(n-1)+O(1)</option>
+          <option value="merge">merge_sort(n) — T(n)=2T(n/2)+O(n)</option>
+          <option value="dicho">dicho(n) — T(n)=T(n/2)+O(1)</option>
+        </select>
+        <span style="font-size:0.8rem;color:var(--muted);">n =</span>
+        <input class="tree-input" id="tree-n" type="number" value="5" min="1" max="10"/>
+        <button class="btn-run" onclick="drawTree()">▶ Dessiner</button>
+      </div>
+      <canvas id="tree-canvas" width="860" height="300"></canvas>
+      <div class="tree-info">
+        <span>Nœuds : <strong id="tree-nodes">—</strong></span>
+        <span>Hauteur : <strong id="tree-height">—</strong></span>
+        <span>Complexité : <strong id="tree-complex">—</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Code exemples -->
+  <div class="grid">
+
+    <!-- Exemple 1 : tri fusion récursif -->
+    <div class="card">
+      <div class="card-label">① Tri fusion — T(n) = 2·T(n/2) + O(n)</div>
+      <div class="code-tabs-wrap">
+        <button class="code-tab active" onclick="switchTab(this,'tf-c')">C</button>
+        <button class="code-tab" onclick="switchTab(this,'tf-ml')">OCaml</button>
+      </div>
+      <div id="tf-c" class="tab-panel active">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">C99</span>
+            <div class="code-actions">
+              <button class="btn-sm run" onclick="simulate(this)">▶ Simuler</button>
+              <button class="btn-sm" onclick="download(this,'.c')">↓ .c</button>
+              <button class="btn-sm" onclick="resetCode(this)">↺ Reset</button>
+            </div>
+          </div>
+          <textarea class="code" rows="38" spellcheck="false">
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/*
+ * fusion : fusionne deux moitiés triées de t
+ * Complexité : O(n) — phase de fusion
+ */
+static void fusion(int t[], int g, int m, int d) {
+    int n = d - g;
+    int *tmp = malloc(n * sizeof(int));
+    int i = g, j = m, k = 0;
+    while (i < m && j < d)
+        tmp[k++] = (t[i] <= t[j]) ? t[i++] : t[j++];
+    while (i < m) tmp[k++] = t[i++];
+    while (j < d) tmp[k++] = t[j++];
+    memcpy(t + g, tmp, n * sizeof(int));
+    free(tmp);
+}
+
+/*
+ * tri_fusion : trie t[g..d[ par ordre croissant
+ * Récurrence : T(n) = 2·T(n/2) + O(n) → O(n log n)
+ * Invariant : à la sortie, t[g..d[ est trié
+ */
+void tri_fusion(int t[], int g, int d) {
+    if (d - g <= 1) return;        /* cas de base : 0 ou 1 élément */
+    int m = g + (d - g) / 2;      /* milieu */
+    tri_fusion(t, g, m);           /* trier la moitié gauche */
+    tri_fusion(t, m, d);           /* trier la moitié droite */
+    fusion(t, g, m, d);            /* fusionner */
+}
+
+int main(void) {
+    int t[] = {5, 3, 8, 1, 9, 2, 7, 4, 6};
+    int n = 9;
+    tri_fusion(t, 0, n);
+    for (int i = 0; i &lt; n; i++)
+        printf("%d%s", t[i], i &lt; n-1 ? " " : "\n");
+    return 0;
+}
+          </textarea>
+          <div class="output-label">sortie simulée</div>
+          <div class="output-box">1 2 3 4 5 6 7 8 9</div>
+        </div>
+      </div>
+      <div id="tf-ml" class="tab-panel">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">OCaml</span>
+            <div class="code-actions">
+              <button class="btn-sm run" onclick="simulate(this)">▶ Simuler</button>
+              <button class="btn-sm" onclick="download(this,'.ml')">↓ .ml</button>
+              <button class="btn-sm" onclick="resetCode(this)">↺ Reset</button>
+            </div>
+          </div>
+          <textarea class="code" rows="38" spellcheck="false">
+(* fusion : 'a list -> 'a list -> 'a list
+   Fusionne deux listes triées — O(n) *)
+let rec fusion l1 l2 = match l1, l2 with
+  | [], l | l, [] -> l
+  | x :: r1, y :: r2 ->
+    if x <= y then x :: fusion r1 l2
+    else            y :: fusion l1 r2
+
+(* split : 'a list -> 'a list * 'a list
+   Coupe la liste en deux moitiés — O(n) *)
+let rec split = function
+  | [] | [_] as l -> (l, [])
+  | x :: y :: t ->
+    let (l, r) = split t in (x :: l, y :: r)
+
+(* tri_fusion : 'a list -> 'a list
+   Récurrence : T(n) = 2·T(n/2) + O(n) → O(n log n)
+   Style purement fonctionnel — pas de mutation *)
+let rec tri_fusion = function
+  | [] | [_] as l -> l        (* cas de base *)
+  | l ->
+    let (gauche, droite) = split l in
+    fusion (tri_fusion gauche) (tri_fusion droite)
+
+let () =
+  let l = [5; 3; 8; 1; 9; 2; 7; 4; 6] in
+  let s = tri_fusion l in
+  List.iter (fun x -> Printf.printf "%d " x) s;
+  print_newline ()
+          </textarea>
+          <div class="output-label">sortie simulée</div>
+          <div class="output-box">1 2 3 4 5 6 7 8 9</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exemple 2 : récursivité croisée -->
+    <div class="card">
+      <div class="card-label">② Récursivité croisée — pair/impair</div>
+      <div class="code-tabs-wrap">
+        <button class="code-tab active" onclick="switchTab(this,'cross-c')">C</button>
+        <button class="code-tab" onclick="switchTab(this,'cross-ml')">OCaml</button>
+      </div>
+      <div id="cross-c" class="tab-panel active">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">C99</span>
+            <div class="code-actions">
+              <button class="btn-sm run" onclick="simulate(this)">▶ Simuler</button>
+              <button class="btn-sm" onclick="download(this,'.c')">↓ .c</button>
+              <button class="btn-sm" onclick="resetCode(this)">↺ Reset</button>
+            </div>
+          </div>
+          <textarea class="code" rows="28" spellcheck="false">
+#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+
+/* Prototypes nécessaires en C pour la récursivité croisée */
+bool est_pair(unsigned int n);
+bool est_impair(unsigned int n);
+
+/*
+ * est_pair / est_impair : récursivité croisée
+ * Variant : n, strictement décroissant, bien fondé sur ℕ
+ * Complexité : O(n) — peu efficace, sert d'illustration
+ */
+bool est_pair(unsigned int n) {
+    if (n == 0) return true;
+    return est_impair(n - 1);   /* appel croisé */
+}
+
+bool est_impair(unsigned int n) {
+    if (n == 0) return false;
+    return est_pair(n - 1);     /* appel croisé */
+}
+
+int main(void) {
+    for (unsigned int i = 0; i &lt;= 6; i++)
+        printf("%u : %s\n", i, est_pair(i) ? "pair" : "impair");
+    return 0;
+}
+          </textarea>
+          <div class="output-label">sortie simulée</div>
+          <div class="output-box">0 : pair
+1 : impair
+2 : pair
+3 : impair
+4 : pair
+5 : impair
+6 : pair</div>
+        </div>
+      </div>
+      <div id="cross-ml" class="tab-panel">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">OCaml</span>
+            <div class="code-actions">
+              <button class="btn-sm run" onclick="simulate(this)">▶ Simuler</button>
+              <button class="btn-sm" onclick="download(this,'.ml')">↓ .ml</button>
+              <button class="btn-sm" onclick="resetCode(this)">↺ Reset</button>
+            </div>
+          </div>
+          <textarea class="code" rows="28" spellcheck="false">
+(* est_pair / est_impair : récursivité croisée
+   let rec ... and ... lie les deux définitions simultanément
+   Variant : n, décroissant strict, bien fondé sur ℕ
+   Complexité : O(n) — exemple illustratif *)
+let rec est_pair = function
+  | 0 -> true
+  | n -> est_impair (n - 1)  (* appel croisé *)
+
+and est_impair = function
+  | 0 -> false
+  | n -> est_pair (n - 1)    (* appel croisé *)
+
+let () =
+  for i = 0 to 6 do
+    Printf.printf "%d : %s\n" i
+      (if est_pair i then "pair" else "impair")
+  done
+          </textarea>
+          <div class="output-label">sortie simulée</div>
+          <div class="output-box">0 : pair
+1 : impair
+2 : pair
+3 : impair
+4 : pair
+5 : impair
+6 : pair</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exemple 3 : induction structurelle OCaml -->
+    <div class="card">
+      <div class="card-label">③ Induction structurelle — longueur et renversement</div>
+      <div class="code-tabs-wrap">
+        <button class="code-tab active" onclick="switchTab(this,'ind-c')">C</button>
+        <button class="code-tab" onclick="switchTab(this,'ind-ml')">OCaml</button>
+      </div>
+      <div id="ind-c" class="tab-panel active">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">C99</span>
+            <div class="code-actions">
+              <button class="btn-sm run" onclick="simulate(this)">▶ Simuler</button>
+              <button class="btn-sm" onclick="download(this,'.c')">↓ .c</button>
+              <button class="btn-sm" onclick="resetCode(this)">↺ Reset</button>
+            </div>
+          </div>
+          <textarea class="code" rows="38" spellcheck="false">
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;assert.h&gt;
+
+/* Liste chaînée (ensemble inductif en C) */
+typedef struct noeud {
+    int val;
+    struct noeud *suivant;
+} Noeud;
+
+/* longueur : Noeud* -> int
+ * Preuve par induction : P(l) = "longueur retourne |l|"
+ * Cas de base : l=NULL → retourne 0 ✓
+ * Cas inductif : si P(l->suivant), alors P(l) car 1+|l->suiv|=|l| ✓ */
+int longueur(Noeud *l) {
+    if (l == NULL) return 0;          /* cas de base */
+    return 1 + longueur(l->suivant); /* cas inductif */
+}
+
+/* renverser : liste -> liste (nouvelle liste allouée) */
+Noeud *renverser(Noeud *l) {
+    if (l == NULL) return NULL;
+    Noeud *r = renverser(l->suivant);
+    /* Ajouter l->val en queue de r */
+    Noeud *n = malloc(sizeof(Noeud));
+    n->val = l->val; n->suivant = NULL;
+    if (r == NULL) return n;
+    Noeud *q = r;
+    while (q->suivant) q = q->suivant;
+    q->suivant = n;
+    return r;
+}
+
+Noeud *cons(int v, Noeud *s) {
+    Noeud *n = malloc(sizeof(Noeud));
+    n->val = v; n->suivant = s; return n;
+}
+
+int main(void) {
+    Noeud *l = cons(1, cons(2, cons(3, cons(4, NULL))));
+    printf("Longueur : %d\n", longueur(l));
+    Noeud *r = renverser(l);
+    printf("Renversée : ");
+    for (Noeud *p = r; p; p = p->suivant)
+        printf("%d ", p->val);
+    printf("\n");
+    return 0;
+}
+          </textarea>
+          <div class="output-label">sortie simulée</div>
+          <div class="output-box">Longueur : 4
+Renversée : 4 3 2 1</div>
+        </div>
+      </div>
+      <div id="ind-ml" class="tab-panel">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">OCaml</span>
+            <div class="code-actions">
+              <button class="btn-sm run" onclick="simulate(this)">▶ Simuler</button>
+              <button class="btn-sm" onclick="download(this,'.ml')">↓ .ml</button>
+              <button class="btn-sm" onclick="resetCode(this)">↺ Reset</button>
+            </div>
+          </div>
+          <textarea class="code" rows="38" spellcheck="false">
+(* Les listes OCaml sont un ensemble inductif :
+     [] : base
+     x :: l : règle d'inférence
+   Le filtrage par motif suit exactement la structure inductive. *)
+
+(* longueur : 'a list -> int
+   Preuve par induction structurelle :
+   - P([])   : longueur [] = 0 ✓ (cas de base)
+   - P(l) → P(x::l) : longueur (x::l) = 1 + longueur l ✓ *)
+let rec longueur = function
+  | []     -> 0            (* cas de base *)
+  | _ :: t -> 1 + longueur t  (* cas inductif *)
+
+(* rev_acc : 'a list -> 'a list -> 'a list
+   Version accumulateur — O(n), récursion terminale *)
+let rec rev_acc acc = function
+  | []     -> acc
+  | x :: t -> rev_acc (x :: acc) t
+
+let renverser l = rev_acc [] l
+
+(* Propriété : longueur (renverser l) = longueur l
+   Preuve par induction structurelle sur l :
+   - l=[] : longueur [] = longueur [] ✓
+   - l=x::t : hypothèse longueur(renverser t)=longueur t
+     longueur(renverser(x::t))
+     = longueur(rev_acc [x] t)          (* définition *)
+     = longueur t + 1                   (* par induction *)
+     = longueur (x::t) ✓ *)
+
+let () =
+  let l = [1; 2; 3; 4] in
+  Printf.printf "Longueur : %d\n" (longueur l);
+  Printf.printf "Renversée : ";
+  List.iter (fun x -> Printf.printf "%d " x) (renverser l);
+  print_newline ()
+          </textarea>
+          <div class="output-label">sortie simulée</div>
+          <div class="output-box">Longueur : 4
+Renversée : 4 3 2 1</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end grid -->
+</section>
+
+<!-- ══════════════════════════════════════
+     04 — QCM
+════════════════════════════════════════ -->
+<section class="section" id="s04">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">Auto-évaluation — Questions de cours</span>
+    <button class="seen-btn" onclick="markSeen(4)">✓ Vu</button>
+  </div>
+  <div class="card">
+    <div class="qcm-meta">
+      <span id="qcm-num">Question 1 / 10</span>
+      <span>⏱ <span id="qcm-timer">00:00</span></span>
+      <span style="cursor:pointer;" onclick="toggleTimer()" id="pause-btn">⏸ Pause</span>
+      <span style="cursor:pointer;" onclick="resetQCM()">↺ Reset</span>
+    </div>
+    <div class="qcm-card" id="qcm-card">
+      <div class="qcm-q" id="qcm-q"></div>
+      <div class="qcm-opts" id="qcm-opts"></div>
+      <div class="qcm-feedback" id="qcm-feedback"></div>
+    </div>
+    <div class="qcm-controls">
+      <span class="qcm-score-lbl">Score : <span id="qcm-score">—</span></span>
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn-outline" onclick="shuffleQCM()">🔀 Nouveau QCM</button>
+        <button class="btn-primary" id="qcm-next" style="display:none;" onclick="nextQ()">Suivant →</button>
+      </div>
+    </div>
+    <div id="qcm-final">
+      <div id="qcm-final-score"></div>
+      <button class="btn-outline" style="margin-top:0.75rem;" onclick="shuffleQCM()">🔀 Nouveau QCM</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     05 — CONTACT
+════════════════════════════════════════ -->
+<section class="section" id="s05">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">Contact &amp; Prise de rendez-vous</span>
+    <button class="seen-btn" onclick="markSeen(5)">✓ Vu</button>
+  </div>
+  <p class="contact-intro">
+    Scannez le QR code correspondant à votre profil ou cliquez sur le lien pour accéder au formulaire ou réserver un créneau.
+  </p>
+  <div class="contact-grid">
+    <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank">
+      <span class="contact-icon">📋</span>
+      <span class="contact-name">Formulaire de retour</span>
+      <div class="qr-wrap" id="qr-forms"></div>
+      <p class="contact-desc">Donnez votre avis, signalez une erreur ou posez une question.</p>
+      <span class="contact-link">Google Forms ↗</span>
+    </a>
+    <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/30min?month=2026-03" target="_blank">
+      <span class="contact-icon">🎓</span>
+      <span class="contact-name">Élèves — 30 min</span>
+      <div class="qr-wrap" id="qr-eleves"></div>
+      <p class="contact-desc">Créneau individuel de 30 minutes pour un point pédagogique.</p>
+      <span class="contact-link">Calendly ↗</span>
+    </a>
+    <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min?month=2026-03" target="_blank">
+      <span class="contact-icon">🏫</span>
+      <span class="contact-name">Professeurs — 45 min</span>
+      <div class="qr-wrap" id="qr-profs"></div>
+      <p class="contact-desc">Formation, collaboration ou partenariat pédagogique.</p>
+      <span class="contact-link">Calendly ↗</span>
+    </a>
+    <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min?month=2026-03" target="_blank">
+      <span class="contact-icon">👨‍👩‍👧</span>
+      <span class="contact-name">Parents — 15 min</span>
+      <div class="qr-wrap" id="qr-parents"></div>
+      <p class="contact-desc">Présentation de l'outil et point sur le suivi de votre enfant.</p>
+      <span class="contact-link">Calendly ↗</span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  © 2025 — MP2I/MPI Informatique — Programme officiel BO 2021 — Section 2 : Récursivité et induction
+</footer>
+
+<script>
+// ══════════ SCROLL REVEAL ══════════
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) e.target.classList.add('visible');
+}), { threshold: 0.06 });
+document.querySelectorAll('.section').forEach(s => obs.observe(s));
+
+// ══════════ PROGRESS ══════════
+let seen = 0;
+function markSeen(n) {
+  const btn = document.querySelector(`#s0${n} .seen-btn`);
+  if (btn.classList.contains('done')) return;
+  btn.classList.add('done'); btn.textContent = '✓ Vu';
+  seen++;
+  document.getElementById('progress-count').textContent = seen + ' / 5 vus';
+  document.getElementById('progress-fill').style.width = (seen / 5 * 100) + '%';
+}
+
+// ══════════ TABS ══════════
+function switchTab(btn, panelId) {
+  const card = btn.closest('.card');
+  card.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+  card.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+// ══════════ CODE UTILS ══════════
+const originals = {};
+document.querySelectorAll('textarea.code').forEach(ta => {
+  ta.id = ta.id || 'ta_' + Math.random().toString(36).slice(2);
+  originals[ta.id] = ta.value;
+});
+function simulate(btn) { /* outputs are pre-filled */ }
+function resetCode(btn) {
+  const ta = btn.closest('.code-block').querySelector('textarea.code');
+  ta.value = originals[ta.id];
+}
+function download(btn, ext) {
+  const ta = btn.closest('.code-block').querySelector('textarea.code');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ta.value], { type: 'text/plain' }));
+  a.download = 'recursivite' + ext;
+  a.click();
+}
+
+// ══════════ TREE VISUALISER ══════════
+const canvas = document.getElementById('tree-canvas');
+const ctx = canvas.getContext('2d');
+
+// Build call trees
+function buildFib(n, depth=0) {
+  if (n <= 1) return { label: `fib(${n})`, children: [], n };
+  return { label: `fib(${n})`, n, children: [buildFib(n-1, depth+1), buildFib(n-2, depth+1)] };
+}
+function buildFact(n) {
+  if (n <= 0) return { label: 'fact(0)', children: [], n: 0 };
+  return { label: `fact(${n})`, n, children: [buildFact(n-1)] };
+}
+function buildMerge(n) {
+  if (n <= 1) return { label: `ms(${n})`, children: [], n };
+  const m = Math.floor(n/2);
+  return { label: `ms(${n})`, n, children: [buildMerge(m), buildMerge(n-m)] };
+}
+function buildDicho(n) {
+  if (n <= 1) return { label: `d(${n})`, children: [], n };
+  return { label: `d(${n})`, n, children: [buildDicho(Math.floor(n/2))] };
+}
+
+function countNodes(tree) {
+  return 1 + tree.children.reduce((s,c) => s + countNodes(c), 0);
+}
+function treeHeight(tree) {
+  if (!tree.children.length) return 0;
+  return 1 + Math.max(...tree.children.map(treeHeight));
+}
+
+// Layout: assign x positions by in-order traversal
+let nodeList = [];
+function assignX(tree) {
+  nodeList = [];
+  let counter = { v: 0 };
+  function walk(t, depth) {
+    if (t.children.length === 0 || t.children.length === 1) {
+      if (t.children[0]) walk(t.children[0], depth+1);
+      t.x = counter.v++;
+    } else {
+      walk(t.children[0], depth+1);
+      t.x = counter.v++;
+      walk(t.children[1], depth+1);
+    }
+    t.depth = depth;
+    nodeList.push(t);
+  }
+  walk(tree, 0);
+  return counter.v; // total width
+}
+
+function drawTree() {
+  const fn = document.getElementById('fn-sel').value;
+  const n = Math.max(1, Math.min(10, parseInt(document.getElementById('tree-n').value) || 5));
+  document.getElementById('tree-n').value = n;
+
+  let tree, complexLabel;
+  if (fn === 'fib')   { tree = buildFib(n);   complexLabel = 'O(φⁿ) ≈ O(1.618ⁿ)'; }
+  if (fn === 'fact')  { tree = buildFact(n);  complexLabel = 'O(n)'; }
+  if (fn === 'merge') { tree = buildMerge(n); complexLabel = 'O(n log n)'; }
+  if (fn === 'dicho') { tree = buildDicho(n); complexLabel = 'O(log n)'; }
+
+  const nodes = countNodes(tree);
+  const height = treeHeight(tree);
+  document.getElementById('tree-nodes').textContent = nodes;
+  document.getElementById('tree-height').textContent = height;
+  document.getElementById('tree-complex').textContent = complexLabel;
+
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const totalW = assignX(tree);
+  const nodeR = Math.max(14, Math.min(22, Math.floor(W / (totalW * 2.2))));
+  const xStep = W / (totalW + 1);
+  const yStep = Math.min(60, (H - 40) / (height + 1));
+
+  // Color by depth
+  const colors = ['#c0392b','#2c6e49','#1a4f7a','#7a4f1a','#6b4c9a','#1a7a6e'];
+
+  function nodeX(t) { return (t.x + 1) * xStep; }
+  function nodeY(t) { return 30 + t.depth * yStep; }
+
+  // Draw edges first
+  ctx.lineWidth = 1;
+  nodeList.forEach(t => {
+    t.children.forEach(c => {
+      ctx.beginPath();
+      ctx.strokeStyle = '#ddd8ce';
+      ctx.moveTo(nodeX(t), nodeY(t));
+      ctx.lineTo(nodeX(c), nodeY(c));
+      ctx.stroke();
+    });
+  });
+
+  // Draw nodes
+  nodeList.forEach(t => {
+    const x = nodeX(t), y = nodeY(t);
+    const color = colors[t.depth % colors.length];
+    ctx.beginPath();
+    ctx.arc(x, y, nodeR, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = `${Math.max(9, nodeR - 4)}px DM Mono, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(t.label, x, y);
+  });
+}
+
+// Initial draw
+drawTree();
+
+// ══════════ QCM ══════════
+const QUESTIONS = [
+  {
+    q: "Quelles sont les deux conditions nécessaires pour qu'une fonction récursive soit correcte et termine ?",
+    opts: [
+      "Un type de retour void et un paramètre de taille.",
+      "Un ou plusieurs cas de base et des appels récursifs sur des entrées strictement plus petites.",
+      "L'utilisation de pointeurs et l'absence de boucle.",
+      "Une complexité O(1) et un seul appel récursif."
+    ],
+    ans: 1,
+    expl: "Un cas de base garantit l'arrêt terminal ; des appels sur des entrées plus petites garantissent la terminaison via un variant bien fondé."
+  },
+  {
+    q: "Quelle est la complexité du tri fusion ? Justifiez par sa récurrence.",
+    opts: [
+      "O(n²) — car T(n) = T(n−1) + O(n).",
+      "O(n) — car T(n) = 2·T(n/2) + O(1).",
+      "O(n log n) — car T(n) = 2·T(n/2) + O(n).",
+      "O(log n) — car T(n) = T(n/2) + O(1)."
+    ],
+    ans: 2,
+    expl: "T(n) = 2·T(n/2) + O(n). L'arbre a log n niveaux, chaque niveau faisant O(n) travail de fusion → O(n log n)."
+  },
+  {
+    q: "Qu'est-ce qu'un ordre bien fondé ?",
+    opts: [
+      "Un ordre total sur ℝ.",
+      "Un ordre où tout sous-ensemble non vide admet un élément minimal.",
+      "Un ordre qui admet une suite infinie strictement décroissante.",
+      "Un ordre partiel sans élément maximal."
+    ],
+    ans: 1,
+    expl: "Un ordre est bien fondé si et seulement si tout sous-ensemble non vide a un élément minimal — équivalent à l'absence de suite infinie strictement décroissante. Il garantit la terminaison."
+  },
+  {
+    q: "Comment déclare-t-on deux fonctions mutuellement récursives en OCaml ?",
+    opts: [
+      "<code>let rec f ... in let rec g ...</code>",
+      "<code>let rec f ... and g ...</code>",
+      "<code>fun f ... fun g ...</code>",
+      "Il faut utiliser des références."
+    ],
+    ans: 1,
+    expl: "<code>let rec f ... and g ...</code> lie f et g simultanément, ce qui permet à chacune de faire référence à l'autre."
+  },
+  {
+    q: "Dans une preuve par induction structurelle sur les listes, que faut-il prouver ?",
+    opts: [
+      "Uniquement le cas de base P([]).",
+      "P([]) et que P(l) implique P(x :: l) pour tout x.",
+      "P([x]) pour tout x.",
+      "Que la fonction termine en O(n)."
+    ],
+    ans: 1,
+    expl: "La liste vide est le seul cas de base. Le cas inductif demande : supposant P(l) vraie (H.I.), démontrer P(x :: l). C'est le schéma exact du filtrage par motif OCaml."
+  },
+  {
+    q: "Quelle récurrence correspond à la recherche dichotomique ?",
+    opts: [
+      "T(n) = 2·T(n/2) + O(n)",
+      "T(n) = T(n−1) + O(1)",
+      "T(n) = T(n/2) + O(1)",
+      "T(n) = T(n/2) + O(n)"
+    ],
+    ans: 2,
+    expl: "La dichotomie appelle récursivement sur une moitié (T(n/2)) et effectue un travail constant O(1) pour comparer et choisir le bon côté → O(log n)."
+  },
+  {
+    q: "Un ensemble inductif est défini comme :",
+    opts: [
+      "L'ensemble de tous les entiers naturels.",
+      "Le plus grand ensemble vérifiant un système de règles.",
+      "Le plus petit ensemble engendré par des assertions de base et des règles d'inférence.",
+      "Un ensemble muni d'une relation d'ordre total."
+    ],
+    ans: 2,
+    expl: "L'ensemble inductif est le PLUS PETIT ensemble clos par les règles — ce qui garantit que tout élément est construit en un nombre fini d'étapes."
+  },
+  {
+    q: "Pourquoi évite-t-on d'utiliser la suite de Fibonacci récursive naïve comme seul exemple de récursivité ?",
+    opts: [
+      "Parce qu'elle est incorrecte.",
+      "Parce qu'elle ne s'applique qu'aux entiers.",
+      "Parce qu'elle est informatiquement peu pertinente : complexité exponentielle pour un résultat trivial.",
+      "Parce qu'elle nécessite deux cas de base."
+    ],
+    ans: 2,
+    expl: "Le programme officiel précise explicitement d'éviter les exemples «&nbsp;informatiquement peu pertinents&nbsp;» comme factorielle et Fibonacci naïf, qui ne montrent pas l'intérêt réel de la récursivité."
+  },
+  {
+    q: "Quel est le lien entre ordre bien fondé et terminaison d'une fonction récursive ?",
+    opts: [
+      "Aucun lien direct.",
+      "Si le variant décroît à chaque appel selon un ordre bien fondé, la fonction termine nécessairement.",
+      "Un ordre bien fondé garantit la correction mais pas la terminaison.",
+      "La terminaison implique l'existence d'un ordre bien fondé, mais pas l'inverse."
+    ],
+    ans: 1,
+    expl: "Un ordre bien fondé n'admet pas de suite infinie strictement décroissante. Si le variant décroît strictement à chaque appel, la suite des variants est strictement décroissante → elle est finie → la récursion termine."
+  },
+  {
+    q: "Quel est l'avantage du style <em>récursion terminale avec accumulateur</em> (ex. <code>rev_acc</code>) ?",
+    opts: [
+      "Il est plus lisible que la version directe.",
+      "Il évite l'allocation de blocs d'activation imbriqués, permettant une optimisation en boucle.",
+      "Il améliore la complexité de O(n) à O(log n).",
+      "Il s'applique uniquement aux listes."
+    ],
+    ans: 1,
+    expl: "Un appel récursif terminal (le dernier calcul est l'appel récursif) peut être compilé en un saut (jump), réutilisant le même bloc d'activation. Cela évite le débordement de pile pour de grandes entrées."
+  }
+];
+
+let shuffled = [], cur = 0, score = 0, answered = false;
+let timerSecs = 0, timerRunning = false, timerInterval = null;
+
+function fmt(s) { return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function startTimer() {
+  timerRunning = true;
+  timerInterval = setInterval(() => { timerSecs++; document.getElementById('qcm-timer').textContent = fmt(timerSecs); }, 1000);
+}
+function toggleTimer() {
+  if (timerRunning) { clearInterval(timerInterval); timerRunning = false; document.getElementById('pause-btn').textContent = '▶ Reprendre'; }
+  else { startTimer(); document.getElementById('pause-btn').textContent = '⏸ Pause'; }
+}
+function shuffleQCM() {
+  shuffled = [...QUESTIONS].sort(() => Math.random() - 0.5);
+  cur = 0; score = 0; answered = false; timerSecs = 0;
+  clearInterval(timerInterval);
+  document.getElementById('qcm-timer').textContent = '00:00';
+  document.getElementById('qcm-final').style.display = 'none';
+  document.getElementById('qcm-card').style.display = '';
+  document.getElementById('qcm-score').textContent = '—';
+  document.getElementById('qcm-next').style.display = 'none';
+  startTimer(); renderQ();
+}
+function renderQ() {
+  if (cur >= shuffled.length) { showFinal(); return; }
+  const q = shuffled[cur];
+  document.getElementById('qcm-num').textContent = `Question ${cur+1} / ${shuffled.length}`;
+  document.getElementById('qcm-q').innerHTML = q.q;
+  document.getElementById('qcm-feedback').className = 'qcm-feedback';
+  document.getElementById('qcm-next').style.display = 'none';
+  answered = false;
+  const optsEl = document.getElementById('qcm-opts');
+  optsEl.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'qcm-opt'; btn.innerHTML = o;
+    btn.onclick = () => answer(i);
+    optsEl.appendChild(btn);
+  });
+}
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = shuffled[cur];
+  document.querySelectorAll('.qcm-opt').forEach(b => b.disabled = true);
+  document.querySelectorAll('.qcm-opt')[q.ans].classList.add('correct');
+  if (idx !== q.ans) document.querySelectorAll('.qcm-opt')[idx].classList.add('wrong');
+  else score++;
+  document.getElementById('qcm-score').textContent = `${score}/${cur+1}`;
+  const fb = document.getElementById('qcm-feedback');
+  fb.className = 'qcm-feedback show ' + (idx === q.ans ? 'ok' : 'ko');
+  fb.innerHTML = (idx === q.ans ? '✓ ' : '✗ ') + q.expl;
+  document.getElementById('qcm-next').style.display = 'inline-block';
+}
+function nextQ() { cur++; renderQ(); }
+function resetQCM() { shuffleQCM(); }
+function showFinal() {
+  clearInterval(timerInterval);
+  document.getElementById('qcm-card').style.display = 'none';
+  document.getElementById('qcm-final').style.display = 'block';
+  document.getElementById('qcm-final-score').textContent =
+    `Score final : ${score} / ${shuffled.length}  (${fmt(timerSecs)})`;
+}
+
+// ══════════ QR CODES ══════════
+[
+  { id: 'qr-forms',   url: 'https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform' },
+  { id: 'qr-eleves',  url: 'https://calendly.com/didaskalosmanthanon/30min?month=2026-03' },
+  { id: 'qr-profs',   url: 'https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min?month=2026-03' },
+  { id: 'qr-parents', url: 'https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min?month=2026-03' },
+].forEach(({ id, url }) => {
+  new QRCode(document.getElementById(id), {
+    text: url, width: 80, height: 80,
+    colorDark: '#1c1a16', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+});
+
+// Init
+shuffleQCM();
+</script>
+</body>
+</html>
